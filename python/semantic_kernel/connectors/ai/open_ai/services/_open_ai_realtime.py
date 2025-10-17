@@ -23,8 +23,8 @@ from aiortc import (
 from av.audio.frame import AudioFrame
 from numpy import ndarray
 from openai._models import construct_type_unchecked
-from openai.resources.beta.realtime.realtime import AsyncRealtimeConnection
-from openai.types.beta.realtime import (
+from openai.resources.realtime.realtime import AsyncRealtimeConnection
+from openai.types.realtime import (
     ConversationItemCreateEvent,
     ConversationItemDeleteEvent,
     ConversationItemTruncateEvent,
@@ -38,7 +38,7 @@ from openai.types.beta.realtime import (
     ResponseFunctionCallArgumentsDoneEvent,
     SessionUpdateEvent,
 )
-from openai.types.beta.realtime.response_create_event import Response
+from openai.types.realtime.response_create_event import RealtimeResponseCreateParams
 from pydantic import Field, PrivateAttr
 
 from semantic_kernel.connectors.ai.function_call_choice_configuration import FunctionCallChoiceConfiguration
@@ -206,7 +206,7 @@ def _create_openai_realtime_client_event(event_type: SendEvents | str, **kwargs:
             )
         case SendEvents.RESPONSE_CREATE:
             if "response" in kwargs:
-                response: Response | None = Response.model_validate(kwargs.pop("response"))
+                response: RealtimeResponseCreateParams | None = RealtimeResponseCreateParams.model_validate(kwargs.pop("response"))
             else:
                 response = None
             return ResponseCreateEvent(
@@ -834,11 +834,11 @@ class OpenAIRealtimeWebRTCBase(OpenAIRealtimeBase):
         return {
             "Authorization": f"Bearer {self.client.api_key}",
             "Content-Type": "application/json",
-        }, f"{self.client.beta.realtime._client.base_url}/realtime/sessions"
+        }, f"{self.client.realtime._client.base_url}/realtime/sessions"
 
     def _get_webrtc_url(self) -> str:
         """Get the WebRTC URL."""
-        return f"{self.client.beta.realtime._client.base_url}/realtime?model={self.ai_model_id}"
+        return f"{self.client.realtime._client.base_url}/realtime?model={self.ai_model_id}"
 
 
 # region Websocket
@@ -894,7 +894,7 @@ class OpenAIRealtimeWebsocketBase(OpenAIRealtimeBase):
         **kwargs: Any,
     ) -> None:
         """Create a session in the service."""
-        self.connection = await self.client.beta.realtime.connect(
+        self.connection = await self.client.realtime.connect(
             model=self.ai_model_id, extra_headers={USER_AGENT: SEMANTIC_KERNEL_USER_AGENT}
         ).enter()
         self.connected.set()
