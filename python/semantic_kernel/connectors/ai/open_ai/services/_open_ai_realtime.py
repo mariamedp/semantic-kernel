@@ -38,6 +38,7 @@ from openai.types.realtime import (
     ResponseFunctionCallArgumentsDoneEvent,
     SessionUpdateEvent,
 )
+from openai.types.realtime.realtime_session_create_request import RealtimeSessionCreateRequest
 from openai.types.realtime.response_create_event import RealtimeResponseCreateParams
 from pydantic import Field, PrivateAttr
 
@@ -546,7 +547,7 @@ class OpenAIRealtimeBase(OpenAIHandler, RealtimeClientBase):
                         await self._send(
                             _create_openai_realtime_client_event(
                                 event_type=event.service_type,
-                                session=settings.prepare_settings_dict(),
+                                session=RealtimeSessionCreateRequest(**settings.prepare_settings_dict()),
                             )
                         )
                     case SendEvents.INPUT_AUDIO_BUFFER_APPEND:

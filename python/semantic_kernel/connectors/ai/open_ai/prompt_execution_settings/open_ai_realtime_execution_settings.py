@@ -1,10 +1,12 @@
 # Copyright (c) Microsoft. All rights reserved.
 
 from collections.abc import Mapping, Sequence
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, List
 
 from pydantic import Field
 
+
+from openai.types.realtime.realtime_audio_config import RealtimeAudioConfig
 from semantic_kernel.connectors.ai.prompt_execution_settings import PromptExecutionSettings
 from semantic_kernel.kernel_pydantic import KernelBaseModel
 
@@ -54,21 +56,14 @@ class TurnDetection(KernelBaseModel):
 class OpenAIRealtimeExecutionSettings(PromptExecutionSettings):
     """Request settings for OpenAI realtime services."""
 
-    modalities: Sequence[Literal["audio", "text"]] | None = None
-    ai_model_id: Annotated[str | None, Field(None, serialization_alias="model")] = None
+    type: Literal["realtime"] = "realtime"
+    audio: RealtimeAudioConfig | None = None
+    include: List[Literal["item.input_audio_transcription.logprobs"]] | None = None
     instructions: str | None = None
-    voice: str | None = None
-    input_audio_format: Literal["pcm16", "g711_ulaw", "g711_alaw"] | None = None
-    output_audio_format: Literal["pcm16", "g711_ulaw", "g711_alaw"] | None = None
-    input_audio_transcription: InputAudioTranscription | Mapping[str, str] | None = None
-    turn_detection: TurnDetection | Mapping[str, str] | None = None
-    tools: Annotated[
-        list[dict[str, Any]] | None,
-        Field(
-            description="Do not set this manually. It is set by the service based "
-            "on the function choice configuration.",
-        ),
-    ] = None
+    max_output_tokens: Annotated[int | Literal["inf"] | None, Field(gt=0)] = None
+    ai_model_id: Annotated[str | None, Field(None, serialization_alias="model")] = None
+    output_modalities: Sequence[Literal["audio", "text"]] | None = None
+    # prompt: Optional[ResponsePrompt] = None  # TODO
     tool_choice: Annotated[
         str | None,
         Field(
@@ -76,9 +71,75 @@ class OpenAIRealtimeExecutionSettings(PromptExecutionSettings):
             "on the function choice configuration.",
         ),
     ] = None
-    temperature: Annotated[float | None, Field(ge=0.6, le=1.2)] = None
-    max_response_output_tokens: Annotated[int | Literal["inf"] | None, Field(gt=0)] = None
-    input_audio_noise_reduction: dict[Literal["type"], Literal["near_field", "far_field"]] | None = None
+    tools: Annotated[
+        list[dict[str, Any]] | None,
+        Field(
+            description="Do not set this manually. It is set by the service based "
+            "on the function choice configuration.",
+        ),
+    ] = None
+    # tracing: Optional[RealtimeTracingConfig] = None  #TODO
+    # truncation: Optional[RealtimeTruncation] = None  #TODO
+
+    # MISSING:
+    # voice: str | None = None
+    # input_audio_format: Literal["pcm16", "g711_ulaw", "g711_alaw"] | None = None
+    # output_audio_format: Literal["pcm16", "g711_ulaw", "g711_alaw"] | None = None
+    # input_audio_transcription: InputAudioTranscription | Mapping[str, str] | None = None
+    # turn_detection: TurnDetection | Mapping[str, str] | None = None
+    # temperature: Annotated[float | None, Field(ge=0.6, le=1.2)] = None
+    # input_audio_noise_reduction: dict[Literal["type"], Literal["near_field", "far_field"]] | None = None
+
+    # DONE:
+    # modalities: Sequence[Literal["audio", "text"]] | None = None
+    # ai_model_id: Annotated[str | None, Field(None, serialization_alias="model")] = None
+    # instructions: str | None = None
+    # tools: Annotated[
+    #     list[dict[str, Any]] | None,
+    #     Field(
+    #         description="Do not set this manually. It is set by the service based "
+    #         "on the function choice configuration.",
+    #     ),
+    # ] = None
+    # tool_choice: Annotated[
+    #     str | None,
+    #     Field(
+    #         description="Do not set this manually. It is set by the service based "
+    #         "on the function choice configuration.",
+    #     ),
+    # ] = None
+    # max_response_output_tokens: Annotated[int | Literal["inf"] | None, Field(gt=0)] = None
+
+
+# OLD
+# class OpenAIRealtimeExecutionSettings(PromptExecutionSettings):
+#     """Request settings for OpenAI realtime services."""
+
+#     modalities: Sequence[Literal["audio", "text"]] | None = None
+#     ai_model_id: Annotated[str | None, Field(None, serialization_alias="model")] = None
+#     instructions: str | None = None
+#     voice: str | None = None
+#     input_audio_format: Literal["pcm16", "g711_ulaw", "g711_alaw"] | None = None
+#     output_audio_format: Literal["pcm16", "g711_ulaw", "g711_alaw"] | None = None
+#     input_audio_transcription: InputAudioTranscription | Mapping[str, str] | None = None
+#     turn_detection: TurnDetection | Mapping[str, str] | None = None
+#     tools: Annotated[
+#         list[dict[str, Any]] | None,
+#         Field(
+#             description="Do not set this manually. It is set by the service based "
+#             "on the function choice configuration.",
+#         ),
+#     ] = None
+#     tool_choice: Annotated[
+#         str | None,
+#         Field(
+#             description="Do not set this manually. It is set by the service based "
+#             "on the function choice configuration.",
+#         ),
+#     ] = None
+#     temperature: Annotated[float | None, Field(ge=0.6, le=1.2)] = None
+#     max_response_output_tokens: Annotated[int | Literal["inf"] | None, Field(gt=0)] = None
+#     input_audio_noise_reduction: dict[Literal["type"], Literal["near_field", "far_field"]] | None = None
 
 
 class AzureRealtimeExecutionSettings(OpenAIRealtimeExecutionSettings):
